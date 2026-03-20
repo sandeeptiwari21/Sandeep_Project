@@ -43,19 +43,20 @@ app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
-//const store = MongoStore.create({
-  //  mongoUrl :dbUrl,
-    //crypto: {
-      //  secret:"mysupersecretcode"
-    //},
-    //touchAfter: 24*3600,
-//})
+const store = MongoStore.create({
+    mongoUrl :dbUrl,
+    crypto: {
+        secret: process.env.SECRET,
+    },
+    touchAfter: 24*3600,
+})
 
-//store.on("error", (err) => {
-  //  console.log("Error in Mongo session Store", err)
-//})
+store.on("error", (err) => {
+    console.log("Error in Mongo session Store", err)
+})
 
 const sessionOptions = {
+    store: store,
     secret: process.env.SECRET,
     resave: false,
     saveUninitialized: false,
@@ -136,6 +137,8 @@ app.use((err, req, res, next) => {
     res.status(statusCode).send(message);
 });
 
+
+const port = process.env.PORT || 8080;
 app.listen(8080, () => {
-    console.log("app is listen on port 8080")
+    console.log(`app is listen on port ${port}`);
 });
